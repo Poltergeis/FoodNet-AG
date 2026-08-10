@@ -1,0 +1,66 @@
+{
+  "_comentario": "Datos de prueba para FoodNet. Distancias en km, velocidades en km/h, tiempos en minutos desde t=0.",
+  "_ubicaciones": "idx 0 = depósito, idx 1-12 = destinos de los 12 pedidos (en ese orden).",
+
+  "deposito": {
+    "id": "depot",
+    "nombre": "Centro de Distribución FoodNet",
+    "latitud": 4.7110,
+    "longitud": -74.0721
+  },
+
+  "repartidores": [
+    {
+      "id": "R1",
+      "tipo_vehiculo": "moto",
+      "velocidad_kmh": 35,
+      "capacidad_max": 6
+    },
+    {
+      "id": "R2",
+      "tipo_vehiculo": "bicicleta",
+      "velocidad_kmh": 18,
+      "capacidad_max": 4
+    },
+    {
+      "id": "R3",
+      "tipo_vehiculo": "auto",
+      "velocidad_kmh": 25,
+      "capacidad_max": 8
+    }
+  ],
+
+  "pedidos": [
+    { "id": "P01", "idx_ubicacion": 1,  "horario_prometido": 25, "latitud": 4.7129, "longitud": -74.0700 },
+    { "id": "P02", "idx_ubicacion": 2,  "horario_prometido": 30, "latitud": 4.7080, "longitud": -74.0651 },
+    { "id": "P03", "idx_ubicacion": 3,  "horario_prometido": 20, "latitud": 4.7122, "longitud": -74.0737 },
+    { "id": "P04", "idx_ubicacion": 4,  "horario_prometido": 40, "latitud": 4.7075, "longitud": -74.0682 },
+    { "id": "P05", "idx_ubicacion": 5,  "horario_prometido": 35, "latitud": 4.7055, "longitud": -74.0620 },
+    { "id": "P06", "idx_ubicacion": 6,  "horario_prometido": 45, "latitud": 4.7040, "longitud": -74.0598 },
+    { "id": "P07", "idx_ubicacion": 7,  "horario_prometido": 30, "latitud": 4.7062, "longitud": -74.0645 },
+    { "id": "P08", "idx_ubicacion": 8,  "horario_prometido": 50, "latitud": 4.7020, "longitud": -74.0572 },
+    { "id": "P09", "idx_ubicacion": 9,  "horario_prometido": 25, "latitud": 4.7135, "longitud": -74.0758 },
+    { "id": "P10", "idx_ubicacion": 10, "horario_prometido": 60, "latitud": 4.7048, "longitud": -74.0630 },
+    { "id": "P11", "idx_ubicacion": 11, "horario_prometido": 55, "latitud": 4.7031, "longitud": -74.0608 },
+    { "id": "P12", "idx_ubicacion": 12, "horario_prometido": 40, "latitud": 4.7142, "longitud": -74.0775 }
+  ],
+
+  "matriz_distancias": {
+    "_nota": "Matriz 13x13 (depot + 12 ubicaciones). Simétrica. Valores en km.",
+    "filas": [
+      [0.0, 2.1, 3.4, 1.8, 4.2, 5.0, 3.7, 6.1, 2.9, 4.5, 5.8, 3.2, 4.9],
+      [2.1, 0.0, 2.5, 1.2, 3.8, 4.6, 3.1, 5.5, 2.3, 4.1, 5.2, 2.8, 4.3],
+      [3.4, 2.5, 0.0, 2.3, 2.9, 3.7, 2.4, 4.8, 3.6, 3.2, 4.1, 4.0, 3.5],
+      [1.8, 1.2, 2.3, 0.0, 3.5, 4.3, 2.8, 5.2, 2.0, 3.8, 4.9, 2.5, 4.0],
+      [4.2, 3.8, 2.9, 3.5, 0.0, 1.8, 2.1, 3.3, 4.5, 1.9, 2.8, 5.1, 2.4],
+      [5.0, 4.6, 3.7, 4.3, 1.8, 0.0, 1.5, 2.9, 5.3, 2.1, 2.0, 5.9, 1.8],
+      [3.7, 3.1, 2.4, 2.8, 2.1, 1.5, 0.0, 2.6, 3.9, 2.3, 2.4, 4.5, 1.9],
+      [6.1, 5.5, 4.8, 5.2, 3.3, 2.9, 2.6, 0.0, 6.2, 3.5, 2.1, 6.8, 2.3],
+      [2.9, 2.3, 3.6, 2.0, 4.5, 5.3, 3.9, 6.2, 0.0, 4.8, 6.0, 1.8, 5.1],
+      [4.5, 4.1, 3.2, 3.8, 1.9, 2.1, 2.3, 3.5, 4.8, 0.0, 2.5, 5.4, 1.6],
+      [5.8, 5.2, 4.1, 4.9, 2.8, 2.0, 2.4, 2.1, 6.0, 2.5, 0.0, 6.6, 1.5],
+      [3.2, 2.8, 4.0, 2.5, 5.1, 5.9, 4.5, 6.8, 1.8, 5.4, 6.6, 0.0, 5.7],
+      [4.9, 4.3, 3.5, 4.0, 2.4, 1.8, 1.9, 2.3, 5.1, 1.6, 1.5, 5.7, 0.0]
+    ]
+  }
+}

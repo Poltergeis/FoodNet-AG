@@ -1,8 +1,3 @@
-"""
-Funciones auxiliares para que el frontend consuma el AG sin lógica de procesamiento.
-Todo cálculo matemático vive aquí o en los módulos de ag/; app.py solo muestra datos.
-"""
-
 import math
 from .config import ConfigAG
 from .models import Individuo, Pedido, Repartidor
@@ -13,22 +8,9 @@ from .operators.mutation import MutacionSwap
 from .orchestrator import Orquestador
 
 
-# ---------------------------------------------------------------------------
-# Parseo de datos de entrada
-# ---------------------------------------------------------------------------
-
 def cargar_desde_dict(data: dict) -> tuple[
     list[Pedido], list[Repartidor], list[list[float]], dict
 ]:
-    """
-    Convierte un dict (parseado desde JSON) en los objetos que el AG necesita.
-
-    Retorna:
-        pedidos         — lista de Pedido
-        repartidores    — lista de Repartidor
-        matriz          — lista de listas de float (distancias en km)
-        metadatos       — dict con datos de display (coordenadas, etc.)
-    """
     pedidos = [
         Pedido(
             id=p["id"],
@@ -62,20 +44,12 @@ def cargar_desde_dict(data: dict) -> tuple[
 def construir_matriz_desde_coordenadas(
     coordenadas: list[tuple[float, float]],
 ) -> list[list[float]]:
-    """
-    Genera una matriz de distancias (km) a partir de una lista de (lat, lon).
-    El índice 0 corresponde al depósito.
-    """
     n = len(coordenadas)
     return [
         [_haversine(*coordenadas[i], *coordenadas[j]) for j in range(n)]
         for i in range(n)
     ]
 
-
-# ---------------------------------------------------------------------------
-# Construcción del orquestador
-# ---------------------------------------------------------------------------
 
 def construir_orquestador(
     pedidos: list[Pedido],
@@ -84,7 +58,6 @@ def construir_orquestador(
     config: ConfigAG,
     db_path: str = ":memory:",
 ) -> Orquestador:
-    """Instancia el Orquestador con las implementaciones por defecto."""
     return Orquestador(
         pedidos=pedidos,
         repartidores=repartidores,
@@ -98,10 +71,6 @@ def construir_orquestador(
     )
 
 
-# ---------------------------------------------------------------------------
-# Detalle de la mejor solución (para visualización)
-# ---------------------------------------------------------------------------
-
 def calcular_detalle_rutas(
     individuo: Individuo,
     pedidos: list[Pedido],
@@ -109,28 +78,6 @@ def calcular_detalle_rutas(
     matriz_distancias: list[list[float]],
     config: ConfigAG,
 ) -> list[dict]:
-    """
-    Calcula el desglose completo de la mejor solución por repartidor y pedido.
-
-    Retorna una lista de dicts, uno por repartidor:
-    {
-        "repartidor_id": str,
-        "tipo_vehiculo": str,
-        "pedidos": [
-            {
-                "id": str,
-                "idx_ubicacion": int,
-                "horario_prometido": float,
-                "distancia_segmento_km": float,
-                "tiempo_llegada_min": float,
-                "retraso_min": float,
-            },
-            ...
-        ],
-        "distancia_total_km": float,
-        "tiempo_total_min": float,
-    }
-    """
     pedido_map = {p.id: p for p in pedidos}
     resultado = []
 
@@ -180,12 +127,7 @@ def calcular_detalle_rutas(
     return resultado
 
 
-# ---------------------------------------------------------------------------
-# Utilidad interna
-# ---------------------------------------------------------------------------
-
 def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Distancia en km entre dos puntos (lat, lon)."""
     R = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)

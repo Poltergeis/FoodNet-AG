@@ -3,26 +3,10 @@ from .base import AptitudBase
 from ..models import Individuo, Pedido, Repartidor
 from ..config import ConfigAG
 
-DEPOT_IDX = 0  # El depósito siempre ocupa el índice 0 en la matriz de distancias
+DEPOT_IDX = 0
 
 
 class AptitudSumaPonderada(AptitudBase):
-    """
-    Aptitud como suma ponderada escalada de tres métricas normalizadas:
-      - Distancia total recorrida (minimizar)
-      - Tiempo de retraso acumulado (minimizar)
-      - Índice de equilibrio de carga — desv. estándar del tiempo total por repartidor (minimizar)
-
-    Normalización dinámica por generación (min-max sobre la población actual).
-    Caso degenerado (todos iguales): valor normalizado = 0 para todos.
-
-    fitness ∈ [0, 1] para individuos válidos; penalizado por debajo de 0 para inválidos.
-    """
-
-    # ------------------------------------------------------------------
-    # Interfaz pública
-    # ------------------------------------------------------------------
-
     def calcular_metricas_brutas(
         self,
         individuo: Individuo,
@@ -60,7 +44,6 @@ class AptitudSumaPonderada(AptitudBase):
                 ind.fitness = -100_000.0
             return
 
-        # Rangos para normalización dinámica
         dists = [i.distancia_total for i in validos]
         retrasos = [i.retraso_total for i in validos]
         equilibrios = [i.equilibrio_carga for i in validos]
@@ -85,10 +68,6 @@ class AptitudSumaPonderada(AptitudBase):
             if not ind.es_valido:
                 ind.fitness = peor_valido - 10_000.0
 
-    # ------------------------------------------------------------------
-    # Validación
-    # ------------------------------------------------------------------
-
     def _validar(
         self,
         individuo: Individuo,
@@ -111,10 +90,6 @@ class AptitudSumaPonderada(AptitudBase):
 
         return True, ""
 
-    # ------------------------------------------------------------------
-    # Cálculo de métricas brutas
-    # ------------------------------------------------------------------
-
     def _metricas(
         self,
         individuo: Individuo,
@@ -123,27 +98,12 @@ class AptitudSumaPonderada(AptitudBase):
         matriz_distancias: list[list[float]],
         config: ConfigAG,
     ) -> tuple[float, float, float]:
-        """
-        Retorna (distancia_total_km, retraso_total_min, equilibrio_carga_min).
-
-        Fórmula de tiempo por segmento:
-            t = (distancia_km / velocidad_kmh) * 60 * factor_trafico  [minutos]
-
-        Tiempo de servicio: config.tiempo_servicio_min por pedido (se suma
-        después de registrar la llegada, antes de partir al siguiente).
-
-        Distancia incluye: depósito → p1 → p2 → ... → pk (sin retorno).
-        Retraso: max(0, llegada - horario_prometido) por pedido.
-        Equilibrio: desv. estándar del tiempo total de trabajo por repartidor.
-        """
         distancia_total = 0.0
         retraso_total = 0.0
         tiempos_trabajo: list[float] = []
 
         for i, ruta in enumerate(individuo.genoma):
             rep = repartidores[i]
-
-            # El repartidor espera en el depósito hasta su tiempo de despacho
             despacho = individuo.despachos[i] if i < len(individuo.despachos) else 0
 
             if not ruta:
@@ -174,12 +134,7 @@ class AptitudSumaPonderada(AptitudBase):
         return distancia_total, retraso_total, equilibrio
 
 
-# ------------------------------------------------------------------
-# Utilidades de cálculo
-# ------------------------------------------------------------------
-
 def _norm(valor: float, minimo: float, maximo: float) -> float:
-    """Normalización min-max. Retorna 0.0 si todos los valores son iguales."""
     if maximo == minimo:
         return 0.0
     return (valor - minimo) / (maximo - minimo)

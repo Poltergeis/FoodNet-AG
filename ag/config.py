@@ -3,31 +3,25 @@ from dataclasses import dataclass
 
 @dataclass
 class ConfigAG:
-    # Operadores
     probabilidad_cruza: float = 0.8
     probabilidad_mutacion: float = 0.15
 
-    # Pesos de aptitud (deben sumar 1.0)
     peso_distancia: float = 0.34
     peso_retraso: float = 0.33
     peso_equilibrio: float = 0.33
 
-    # Control de ejecución
     max_generaciones: int = 100
     tam_poblacion: int = 50
 
-    # Criterio de parada por varianza
     varianza_minima: float = 0.0001
     generaciones_sin_mejora_varianza: int = 10
     ignorar_criterio_varianza: bool = False
 
-    # Parámetros de dominio
     factor_trafico: float = 1.0
-    tiempo_servicio_min: float = 5.0  # minutos por pedido
+    tiempo_servicio_min: float = 5.0
 
-    # Programación de despacho
-    despacho_paso_min: int = 5   # granularidad del tiempo de salida (minutos)
-    despacho_maximo_min: int = 60  # máximo offset de salida permitido (minutos)
+    despacho_paso_min: int = 5
+    despacho_maximo_min: int = 60
 
     def __post_init__(self):
         total = self.peso_distancia + self.peso_retraso + self.peso_equilibrio

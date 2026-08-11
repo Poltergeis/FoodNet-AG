@@ -13,14 +13,8 @@ from ag.helpers import (
     construir_orquestador,
 )
 
-# ---------------------------------------------------------------------------
-# Configuración de página
-# ---------------------------------------------------------------------------
 st.set_page_config(page_title="FoodNet", layout="wide")
 
-# ---------------------------------------------------------------------------
-# Session state
-# ---------------------------------------------------------------------------
 for key, default in [
     ("resultado", None),
     ("historico", None),
@@ -33,9 +27,6 @@ for key, default in [
     if key not in st.session_state:
         st.session_state[key] = default
 
-# ---------------------------------------------------------------------------
-# Colores por repartidor
-# ---------------------------------------------------------------------------
 COLORES = ["#EF553B", "#00CC96", "#636EFA", "#AB63FA", "#FFA15A", "#19D3F3"]
 
 
@@ -43,9 +34,6 @@ def color_rep(idx: int) -> str:
     return COLORES[idx % len(COLORES)]
 
 
-# ---------------------------------------------------------------------------
-# Sidebar — datos de entrada
-# ---------------------------------------------------------------------------
 with st.sidebar:
     st.title("FoodNet")
     st.caption("Sistema de optimización de rutas")
@@ -53,7 +41,6 @@ with st.sidebar:
     st.header("1. Datos")
     modo = st.radio("Fuente", ["Subir archivo JSON", "Formulario manual"], label_visibility="collapsed")
 
-    # ── Modo archivo ────────────────────────────────────────────────────────
     if modo == "Subir archivo JSON":
         archivo = st.file_uploader("Archivo JSON", type=["json"])
         if archivo:
@@ -68,7 +55,6 @@ with st.sidebar:
             except Exception as e:
                 st.error(f"Error al parsear el archivo: {e}")
 
-    # ── Modo manual ─────────────────────────────────────────────────────────
     else:
         st.subheader("Depósito")
         dep_lat = st.number_input("Latitud depósito", value=4.7110, format="%.4f")
@@ -125,7 +111,6 @@ with st.sidebar:
 
         if st.button("Confirmar datos manuales"):
             try:
-                # Construir objetos AG desde los dataframes
                 coords = [(dep_lat, dep_lon)] + [
                     (row["latitud"], row["longitud"]) for _, row in df_peds.iterrows()
                 ]
@@ -147,7 +132,6 @@ with st.sidebar:
                     "matriz_distancias": {"filas": matriz},
                 }
                 pedidos, repartidores, matriz, meta = cargar_desde_dict(data_manual)
-                # Inyectar lat/lon al metadata para el mapa
                 meta["pedidos_raw"] = data_manual["pedidos"]
                 meta["deposito"] = data_manual["deposito"]
 
@@ -159,7 +143,6 @@ with st.sidebar:
             except Exception as e:
                 st.error(f"Error al procesar datos: {e}")
 
-    # ── Parámetros del AG ───────────────────────────────────────────────────
     st.header("2. Parámetros AG")
 
     tam_pob = st.number_input("Tamaño de población", min_value=4, max_value=500, value=50)
@@ -201,7 +184,6 @@ with st.sidebar:
         var_min = 0.0001
         gens_sin_mejora = 10
 
-    # ── Botón de ejecución ──────────────────────────────────────────────────
     st.header("3. Ejecutar")
     datos_listos = st.session_state.pedidos is not None
     boton_disabled = not datos_listos or not pesos_ok
@@ -242,13 +224,9 @@ with st.sidebar:
 
         st.success("¡Ejecución completada!")
 
-# ---------------------------------------------------------------------------
-# Área principal
-# ---------------------------------------------------------------------------
 st.title("FoodNet — Optimización de Rutas")
 
 if st.session_state.resultado is None:
-    # Estado inicial
     st.info("Configura los datos y parámetros en el panel izquierdo y presiona **Ejecutar AG**.")
     with st.expander("¿Cómo usar?"):
         st.markdown(
@@ -270,9 +248,6 @@ if st.session_state.resultado is None:
         )
     st.stop()
 
-# ---------------------------------------------------------------------------
-# KPIs
-# ---------------------------------------------------------------------------
 res = st.session_state.resultado
 hist = st.session_state.historico
 
@@ -290,12 +265,8 @@ col4.metric(
 
 st.divider()
 
-# ---------------------------------------------------------------------------
-# Tabs de resultados
-# ---------------------------------------------------------------------------
 tab_evol, tab_sol, tab_podio = st.tabs(["📈 Evolución", "🗺️ Mejor Solución", "🏆 Podio"])
 
-# ── Tab 1: Evolución ─────────────────────────────────────────────────────────
 with tab_evol:
     if not hist:
         st.warning("Sin datos históricos.")
@@ -314,7 +285,6 @@ with tab_evol:
             shared_xaxes=False,
         )
 
-        # Aptitud
         fig.add_trace(
             go.Scatter(x=df_hist["numero"], y=df_hist["mejor_fitness"],
                        name="Mejor fitness", line=dict(color="#00CC96")),
@@ -326,7 +296,6 @@ with tab_evol:
             row=1, col=1,
         )
 
-        # Distancia
         if "mejor_distancia" in df_hist.columns:
             fig.add_trace(
                 go.Scatter(x=df_hist["numero"], y=df_hist["mejor_distancia"],
@@ -340,7 +309,6 @@ with tab_evol:
                     row=1, col=2,
                 )
 
-        # Retraso
         if "mejor_retraso" in df_hist.columns:
             fig.add_trace(
                 go.Scatter(x=df_hist["numero"], y=df_hist["mejor_retraso"],
@@ -354,7 +322,6 @@ with tab_evol:
                     row=2, col=1,
                 )
 
-        # Equilibrio
         if "mejor_equilibrio" in df_hist.columns:
             fig.add_trace(
                 go.Scatter(x=df_hist["numero"], y=df_hist["mejor_equilibrio"],
@@ -372,7 +339,6 @@ with tab_evol:
         fig.update_xaxes(title_text="Generación")
         st.plotly_chart(fig, use_container_width=True)
 
-        # Varianza de fitness
         st.subheader("Varianza del fitness")
         fig_var = go.Figure(
             go.Scatter(
@@ -385,7 +351,6 @@ with tab_evol:
         )
         st.plotly_chart(fig_var, use_container_width=True)
 
-# ── Tab 2: Mejor Solución ────────────────────────────────────────────────────
 with tab_sol:
     mejor_genoma = res.get("mejor_genoma")
     if not mejor_genoma:
@@ -397,7 +362,6 @@ with tab_sol:
         config = st.session_state.config
         meta = st.session_state.metadatos or {}
 
-        # Reconstruir el Individuo desde el genoma guardado
         from ag.models import Individuo
         mejor_ind = Individuo(genoma=mejor_genoma, generacion_nacimiento=0)
 
@@ -405,7 +369,6 @@ with tab_sol:
             mejor_ind, pedidos_list, repartidores_list, matriz, config
         )
 
-        # ── Mapa esquemático ────────────────────────────────────────────────
         pedidos_raw = meta.get("pedidos_raw", [])
         deposito_raw = meta.get("deposito", {})
         tiene_coords = bool(deposito_raw.get("latitud")) and any(
@@ -413,14 +376,12 @@ with tab_sol:
         )
 
         if tiene_coords:
-            # Mapa de coordenadas reales
             coord_map = {p["id"]: (p["latitud"], p["longitud"]) for p in pedidos_raw}
             dep_lat = deposito_raw["latitud"]
             dep_lon = deposito_raw["longitud"]
 
             fig_map = go.Figure()
 
-            # Rutas por repartidor
             for i, ruta_det in enumerate(detalle):
                 if not ruta_det["pedidos"]:
                     continue
@@ -449,7 +410,6 @@ with tab_sol:
                     )
                 )
 
-            # Depósito destacado
             fig_map.add_trace(
                 go.Scattermap(
                     lat=[dep_lat], lon=[dep_lon],
@@ -468,7 +428,6 @@ with tab_sol:
                 legend=dict(orientation="h", y=1.02),
             )
         else:
-            # Grafo esquemático sin mapa base (sin lat/lon disponible)
             n_locs = len(pedidos_list) + 1
             import math as _math
             coords_circ = [
@@ -478,7 +437,6 @@ with tab_sol:
                 )
                 for k in range(n_locs)
             ]
-            # idx 0 = depot; idx k = ubicación pedido k
             idx_to_coord = {k: coords_circ[k] for k in range(n_locs)}
             pedido_id_to_idx = {p.id: p.idx_ubicacion for p in pedidos_list}
 
@@ -501,7 +459,6 @@ with tab_sol:
 
         st.plotly_chart(fig_map, use_container_width=True)
 
-        # ── Tabla de desglose ────────────────────────────────────────────────
         st.subheader("Desglose por repartidor")
         for i, ruta_det in enumerate(detalle):
             despacho = ruta_det.get("despacho_min", 0)
@@ -529,14 +486,12 @@ with tab_sol:
                         hide_index=True,
                     )
 
-# ── Tab 3: Podio ─────────────────────────────────────────────────────────────
 with tab_podio:
     if not hist:
         st.warning("Sin datos históricos.")
     else:
         df_hist = pd.DataFrame(hist)
 
-        # Ordenar por mejor fitness descendente
         df_podio = (
             df_hist[["numero", "mejor_fitness", "promedio_fitness", "varianza_fitness",
                       "mejor_distancia", "mejor_retraso", "mejor_equilibrio"]]
@@ -577,7 +532,6 @@ with tab_podio:
             height=420,
         )
 
-        # Evolución del fitness de la población completa (3 líneas)
         st.subheader("Evolución del fitness — población completa")
         st.caption(
             "Nota: los valores de fitness son relativos a cada generación (normalización dinámica). "

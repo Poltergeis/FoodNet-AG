@@ -9,16 +9,6 @@ def inicializar_poblacion(
     tam_poblacion: int,
     config: ConfigAG,
 ) -> list[Individuo]:
-    """
-    Genera la población inicial asignando pedidos y tiempos de despacho aleatoriamente.
-
-    Estrategia de rutas: mezclar los pedidos y asignarlos uno a uno al primer
-    repartidor disponible con capacidad libre. Si todos superan capacidad,
-    se asigna al azar (individuo inválido, será penalizado en aptitud).
-
-    Estrategia de despachos: para cada repartidor se elige uniformemente al azar
-    un múltiplo de config.despacho_paso_min en [0, config.despacho_maximo_min].
-    """
     ids_pedidos = [p.id for p in pedidos]
     individuos = []
 
@@ -52,7 +42,6 @@ def _asignar_aleatorio(
 
 
 def _generar_despachos(n_repartidores: int, config: ConfigAG) -> list[int]:
-    """Genera un vector de tiempos de despacho aleatorios discretos."""
     n_pasos = config.despacho_maximo_min // config.despacho_paso_min
     return [
         random.randint(0, n_pasos) * config.despacho_paso_min

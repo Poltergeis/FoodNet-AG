@@ -62,10 +62,6 @@ class PersistenciaSQLite:
         self._conn.executescript(_SCHEMA)
         self._conn.commit()
 
-    # ------------------------------------------------------------------
-    # Escritura
-    # ------------------------------------------------------------------
-
     def guardar_generacion(self, stats: EstadisticasGeneracion) -> None:
         if stats is None:
             return
@@ -128,10 +124,6 @@ class PersistenciaSQLite:
         )
         self._conn.commit()
 
-    # ------------------------------------------------------------------
-    # Lectura
-    # ------------------------------------------------------------------
-
     def obtener_historial_generaciones(self) -> list[dict]:
         cur = self._conn.execute("SELECT * FROM generaciones ORDER BY numero")
         cols = [d[0] for d in cur.description]
@@ -144,10 +136,6 @@ class PersistenciaSQLite:
         cols = [d[0] for d in cur.description]
         row = cur.fetchone()
         return dict(zip(cols, row)) if row else None
-
-    # ------------------------------------------------------------------
-    # Ciclo de vida
-    # ------------------------------------------------------------------
 
     def cerrar(self) -> None:
         if self._conn:

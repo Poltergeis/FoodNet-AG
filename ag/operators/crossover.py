@@ -3,18 +3,6 @@ from .base import CruzaBase
 
 
 class CruzaOX(CruzaBase):
-    """
-    Order Crossover (OX) sobre la secuencia de pedidos, con cruza de punto único
-    sobre el vector de tiempos de despacho.
-
-    Proceso por hijo:
-      1. Se extrae la permutación pura de IDs de pedidos de cada padre.
-      2. Se aplica OX estándar sobre esas dos permutaciones.
-      3. Se redistribuyen N-1 puntos de corte aleatorios en la secuencia
-         resultante para formar N sub-rutas.
-      4. El vector de despachos se cruza con punto único independientemente.
-    """
-
     def cruzar(
         self,
         padre1_genoma: list[list[str]],
@@ -43,12 +31,7 @@ class CruzaOX(CruzaBase):
             desp_h2,
         )
 
-    # ------------------------------------------------------------------
-    # Operadores internos — rutas
-    # ------------------------------------------------------------------
-
     def _ox(self, p1: list[str], p2: list[str]) -> list[str]:
-        """OX estándar: copia un segmento de p1, rellena en orden desde p2."""
         n = len(p1)
         if n <= 1:
             return p1.copy()
@@ -67,13 +50,9 @@ class CruzaOX(CruzaBase):
                 ya_usados.add(candidato)
                 pos = (pos + 1) % n
 
-        return hijo  # type: ignore[return-value]
+        return hijo
 
     def _distribuir(self, pedidos: list[str], n_repartidores: int) -> list[list[str]]:
-        """
-        Inserta N-1 puntos de corte aleatorios (con reemplazo) en la secuencia
-        de pedidos para formar N sub-rutas. Las rutas vacías son válidas.
-        """
         n = len(pedidos)
         cortes = sorted(random.choices(range(n + 1), k=n_repartidores - 1))
 
@@ -85,19 +64,9 @@ class CruzaOX(CruzaBase):
         rutas.append(pedidos[prev:])
         return rutas
 
-    # ------------------------------------------------------------------
-    # Operadores internos — despachos
-    # ------------------------------------------------------------------
-
     def _cruzar_despachos(
         self, d1: list[int], d2: list[int]
     ) -> tuple[list[int], list[int]]:
-        """
-        Cruza de punto único sobre el vector de tiempos de despacho.
-        Elige un punto de corte k en [0, N] y combina los vectores:
-          hijo1 = d1[:k] + d2[k:]
-          hijo2 = d2[:k] + d1[k:]
-        """
         n = len(d1)
         if n <= 1:
             return list(d1), list(d2)

@@ -4,22 +4,12 @@ from ..config import ConfigAG
 
 
 class MutacionSwap(MutacionBase):
-    """
-    Mutación compuesta:
-      1. Swap de ruta: intercambia dos posiciones aleatorias en la secuencia
-         plana de pedidos (puede reasignar un pedido entre repartidores o
-         reordenar la secuencia dentro de una misma ruta).
-      2. Shift de despacho: desplaza el tiempo de salida de un repartidor
-         aleatorio en ±1 paso (clipeado a [0, despacho_maximo_min]).
-    """
-
     def mutar(
         self,
         genoma: list[list[str]],
         despachos: list[int],
         config: ConfigAG,
     ) -> tuple[list[list[str]], list[int], int, int]:
-        # --- Mutación de ruta (swap) ---
         plano = [
             (i, j)
             for i, ruta in enumerate(genoma)
@@ -39,7 +29,6 @@ class MutacionSwap(MutacionBase):
             nuevo_genoma[i1][j1],
         )
 
-        # --- Mutación de despacho (shift ±1 paso) ---
         nuevos_despachos = list(despachos)
         if nuevos_despachos:
             i_rep = random.randrange(len(nuevos_despachos))

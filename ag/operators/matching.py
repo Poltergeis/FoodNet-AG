@@ -4,12 +4,6 @@ from ..models import Individuo
 
 
 class EmparejamientoAzar(EmparejamientoBase):
-    """
-    Emparejamiento aleatorio sin preferencia por aptitud.
-    Mezcla la población y forma parejas consecutivas.
-    Si la población es impar, el último individuo no participa en esta generación.
-    """
-
     def emparejar(self, individuos: list[Individuo]) -> list[tuple[Individuo, Individuo]]:
         mezclados = individuos.copy()
         random.shuffle(mezclados)

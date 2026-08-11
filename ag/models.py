@@ -10,31 +10,30 @@ def _nuevo_id() -> str:
 @dataclass
 class Pedido:
     id: str
-    idx_ubicacion: int       # índice en la matriz de distancias (0 = depósito)
-    horario_prometido: float  # minutos desde t=0 en que debe llegar
+    idx_ubicacion: int
+    horario_prometido: float
 
 
 @dataclass
 class Repartidor:
     id: str
-    idx: int                 # índice de este repartidor (orden en el genoma)
-    velocidad_kmh: float     # velocidad promedio en km/h
-    capacidad_max: int       # máximo número de pedidos
+    idx: int
+    velocidad_kmh: float
+    capacidad_max: int
     tipo_vehiculo: str
 
 
 @dataclass
 class Individuo:
-    genoma: list[list[str]]        # [[id_pedido, ...], ...] — una lista por repartidor
+    genoma: list[list[str]]
     generacion_nacimiento: int
-    despachos: list[int] = field(default_factory=list)  # offset de salida en min por repartidor
+    despachos: list[int] = field(default_factory=list)
     id: str = field(default_factory=_nuevo_id)
     fitness: Optional[float] = None
     edad: int = 0
     id_padre1: Optional[str] = None
     id_padre2: Optional[str] = None
     fue_mutado: bool = False
-    # Métricas brutas (antes de normalizar)
     distancia_total: Optional[float] = None
     retraso_total: Optional[float] = None
     equilibrio_carga: Optional[float] = None
@@ -55,8 +54,8 @@ class RegistroMutacion:
     genoma_anterior: list[list[str]]
     genoma_actual: list[list[str]]
     generacion: int
-    posicion1: int  # índice plano del primer elemento intercambiado
-    posicion2: int  # índice plano del segundo elemento intercambiado
+    posicion1: int
+    posicion2: int
 
 
 @dataclass

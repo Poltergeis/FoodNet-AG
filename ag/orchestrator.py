@@ -15,20 +15,6 @@ from .population import inicializar_poblacion
 
 
 class Orquestador:
-    """
-    Punto central de coordinación del Algoritmo Genético.
-
-    Flujo por generación:
-      1. Emparejar (population_size / 2 parejas).
-      2. Cruzar cada pareja (con probabilidad).
-      3. Mutar cada hijo (con probabilidad).
-      4. Calcular métricas brutas de los hijos nuevos.
-      5. Combinar padres + hijos; re-normalizar toda la población junta.
-      6. Ordenar por fitness y podar hasta tam_poblacion.
-      7. Persistir estadísticas e individuos en SQLite.
-      8. Evaluar criterio de parada.
-    """
-
     def __init__(
         self,
         pedidos: list[Pedido],
@@ -56,12 +42,7 @@ class Orquestador:
         self._historial_varianzas: list[float] = []
         self._terminado: bool = False
 
-    # ------------------------------------------------------------------
-    # Interfaz principal
-    # ------------------------------------------------------------------
-
     def inicializar(self) -> None:
-        """Crea la población inicial, evalúa aptitud y persiste la generación 0."""
         self.db.inicializar()
         poblacion = inicializar_poblacion(
             self.pedidos, self.repartidores, self.config.tam_poblacion, self.config
@@ -72,10 +53,6 @@ class Orquestador:
         self._num_generacion = 0
 
     def avanzar_generacion(self) -> bool:
-        """
-        Ejecuta una generación completa.
-        Retorna True si el algoritmo debe continuar, False si terminó.
-        """
         if self._terminado:
             return False
         if self._num_generacion >= self.config.max_generaciones:
@@ -88,17 +65,14 @@ class Orquestador:
         self._num_generacion += 1
         nuevos, registros_parejas, registros_mutacion = self._reproducir()
 
-        # Calcular métricas brutas solo para los hijos nuevos
         for hijo in nuevos:
             self.aptitud.calcular_metricas_brutas(
                 hijo, self.pedidos, self.repartidores, self.matriz_distancias, self.config
             )
 
-        # Combinar padres + hijos y re-normalizar juntos para comparación justa
         combinados = self._generacion_actual.individuos + nuevos
         self.aptitud.normalizar_y_asignar_fitness(combinados, self.config)
 
-        # Podar: conservar los tam_poblacion mejores
         combinados.sort(
             key=lambda x: x.fitness if x.fitness is not None else float("-inf"),
             reverse=True,
@@ -113,7 +87,6 @@ class Orquestador:
         )
         self._registrar_generacion()
 
-        # Persistir
         for ind in nuevos:
             self.db.guardar_individuo(ind)
         for pareja in registros_parejas:
@@ -124,18 +97,12 @@ class Orquestador:
         return True
 
     def ejecutar(self) -> Generacion:
-        """Ejecuta el AG completo desde la generación 0 hasta el criterio de parada."""
         self.inicializar()
         while self.avanzar_generacion():
             pass
         return self._generacion_actual
 
-    # ------------------------------------------------------------------
-    # Consultas para el frontend
-    # ------------------------------------------------------------------
-
     def get_latest_metrics(self) -> dict:
-        """Snapshot del estado actual para consumo del frontend."""
         if self._generacion_actual is None:
             return {"terminado": self._terminado}
 
@@ -160,17 +127,11 @@ class Orquestador:
         }
 
     def get_historico(self) -> list[dict]:
-        """Historial completo de generaciones desde SQLite."""
         return self.db.obtener_historial_generaciones()
-
-    # ------------------------------------------------------------------
-    # Lógica interna
-    # ------------------------------------------------------------------
 
     def _reproducir(
         self,
     ) -> tuple[list[Individuo], list[Pareja], list[RegistroMutacion]]:
-        """Empareja, cruza y muta. Retorna (nuevos_individuos, parejas, mutaciones)."""
         parejas_raw = self.emparejamiento.emparejar(self._generacion_actual.individuos)
         nuevos: list[Individuo] = []
         registros_parejas: list[Pareja] = []
@@ -237,7 +198,6 @@ class Orquestador:
         return nuevos, registros_parejas, registros_mutacion
 
     def _evaluar_poblacion(self, poblacion: list[Individuo]) -> None:
-        """Calcula métricas brutas y normaliza para una población completa."""
         for ind in poblacion:
             self.aptitud.calcular_metricas_brutas(
                 ind, self.pedidos, self.repartidores, self.matriz_distancias, self.config
@@ -245,7 +205,6 @@ class Orquestador:
         self.aptitud.normalizar_y_asignar_fitness(poblacion, self.config)
 
     def _registrar_generacion(self) -> None:
-        """Calcula estadísticas de la generación actual y las persiste."""
         individuos = self._generacion_actual.individuos
         con_fitness = [i for i in individuos if i.fitness is not None]
 
